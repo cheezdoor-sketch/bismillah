@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ujicoba - Susun Kata</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f4f4f9}
+    .card{background:white;padding:2rem;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1);max-width:800px;width:100%}
+    h1{text-align:center;margin-top:0;color:#333}
+    .dropzone{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;margin-bottom:1rem}
+    select{padding:.5rem;border-radius:8px;border:1px solid #bbb;font-size:1rem;margin:.25rem}
+    .controls{display:flex;gap:.75rem;justify-content:center;margin-top:1rem}
+    button{padding:.6rem 1.2rem;border:none;border-radius:8px;cursor:pointer;font-size:1rem}
+    #check{background:#0b79d0;color:white}
+    #reset{background:#888;color:white}
+    .feedback{text-align:center;margin-top:1rem;font-size:1.2rem;font-weight:600}
+    .correct{color:green}
+    .wrong{color:#c0392b}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>ujicoba</h1>
+    <p style="text-align:center">Pilih urutan kata yang benar (dari kanan ke kiri).</p>
+
+    <div class="dropzone" id="dropzone"></div>
+
+    <div class="controls">
+      <button id="check">HASIL</button>
+      <button id="reset">RESET</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+  </main>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const checkBtn = document.getElementById('check');
+    const resetBtn = document.getElementById('reset');
+    const feedback = document.getElementById('feedback');
+
+    const correctOrder = ["الرحيم","الرحمن","الله","بسم"];
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderDropdowns(){
+      dropzone.innerHTML = '';
+      feedback.textContent = '';
+      let shuffled = shuffle([...correctOrder]);
+      for(let i=0;i<correctOrder.length;i++){
+        const select = document.createElement('select');
+        const optEmpty = document.createElement('option');
+        optEmpty.value = '';
+        optEmpty.textContent = '---';
+        select.appendChild(optEmpty);
+        shuffled.forEach(w=>{
+          const opt = document.createElement('option');
+          opt.value = w;
+          opt.textContent = w;
+          select.appendChild(opt);
+        });
+        dropzone.appendChild(select);
+      }
+    }
+
+    checkBtn.addEventListener('click', ()=>{
+      const arranged = Array.from(dropzone.querySelectorAll('select')).map(s=>s.value);
+      if(JSON.stringify(arranged) === JSON.stringify(correctOrder)){
+        feedback.textContent = "Anda BENAR, JOSS GANDHOS";
+        feedback.className = 'feedback correct';
+      } else {
+        feedback.textContent = "Jawaban anda salah, coba lagi sampai kiamat";
+        feedback.className = 'feedback wrong';
+      }
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      renderDropdowns();
+    });
+
+    renderDropdowns();
+  </script>
+</body>
+</html>
